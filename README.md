@@ -29,6 +29,12 @@ third harmonic is about -50 dB on Nickel, -37 dB on Iron (plus -33 dB second) an
 **Mode**: Stereo (one gain reduction for both sides, from the louder) or Dual mono. **Sidechain HPF** (off, 90, 150 Hz) keeps the bass
 from pumping the mix. **Mix** for parallel compression, **Output** level, **Bypass**. 11 presets.
 
+## Presets
+The bar at the top of the window lists the factory presets and **Your presets**. **<** and **>** step through them. **Save** asks for
+a name and stores all the current settings in `Documents / uFx Presets / TheDarkOne` (a small `.ufxpreset` file, safe to copy to another
+computer); **Delete** moves one of your presets to the trash, and **Open the presets folder** shows them. The same presets appear in
+the TheDarkOne built into The Workshop.
+
 ## Build
 Push to GitHub; the Actions workflow builds the VST3 and standalone app (Windows, macOS, Linux) with JUCE 8, runs the DSP test
 (both stages' ratios, attack timing, the two-stage release, the transformers' EQ and harmonics, stereo link) and builds a Windows
