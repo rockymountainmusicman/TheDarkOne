@@ -1,11 +1,13 @@
-; TheDarkOne by Umberfield Audio: the Windows installer (Inno Setup 6), made by .github/workflows/build.yml. All Umberfield Audio installers work alike:
+; The Dual (was TheDarkOne) by Umberfield Audio: the Windows installer (Inno Setup 6), made by .github/workflows/build.yml. All Umberfield Audio installers work alike:
 ;   VST3 plugin   C:\Program Files\Common Files\VST3\Umberfield Audio
 ;   app           C:\Program Files\Umberfield Audio\TheDarkOne, with a Desktop shortcut you can untick
 ; Versions from before the Umberfield Audio folder are removed first, so no plugin is there twice. Presets and settings are kept.
 #ifndef MyVersion
   #define MyVersion "0.1.0"
 #endif
-#define MyApp "TheDarkOne"
+#define MyApp "The Dual"
+; its name until December 2026. The files keep it, so sessions made with TheDarkOne find the plugin.
+#define MyOldApp "TheDarkOne"
 #define MyVst3 "TheDarkOne.vst3"
 #define MyExe "TheDarkOne.exe"
 
@@ -20,7 +22,7 @@ UsePreviousAppDir=no
 DisableProgramGroupPage=yes
 SourceDir=..
 OutputDir=installer\Output
-OutputBaseFilename=TheDarkOne-Setup
+OutputBaseFilename=TheDual-Setup
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
@@ -46,11 +48,13 @@ Name: "desktopicon"; Description: "Put a {#MyApp} shortcut on the Desktop"; Grou
 [InstallDelete]
 ; copies from when the maker was called uFx Audio
 Type: filesandordirs; Name: "{commoncf64}\VST3\uFx Audio\{#MyVst3}"
-Type: files; Name: "{commonprograms}\uFx Audio\{#MyApp}.lnk"
+Type: files; Name: "{commonprograms}\uFx Audio\{#MyOldApp}.lnk"
+Type: files; Name: "{commonprograms}\Umberfield Audio\{#MyOldApp}.lnk"
+Type: files; Name: "{autodesktop}\{#MyOldApp}.lnk"
 Type: dirifempty; Name: "{commoncf64}\VST3\uFx Audio"
 Type: dirifempty; Name: "{commonprograms}\uFx Audio"
 Type: filesandordirs; Name: "{commoncf64}\VST3\{#MyVst3}"
-Type: files; Name: "{autoprograms}\{#MyApp}.lnk"
+Type: files; Name: "{autoprograms}\{#MyOldApp}.lnk"
 
 [Files]
 Source: "dist\VST3\{#MyVst3}\*"; DestDir: "{commoncf64}\VST3\Umberfield Audio\{#MyVst3}"; Flags: recursesubdirs createallsubdirs ignoreversion; Components: vst3

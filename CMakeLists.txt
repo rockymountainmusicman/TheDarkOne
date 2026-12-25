@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.22)
 
-project(TheDarkOne VERSION 0.1.0 LANGUAGES C CXX)
+project(TheDarkOne VERSION 0.1.1 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -19,10 +19,12 @@ juce_add_plugin(TheDarkOne
     PLUGIN_MANUFACTURER_CODE uFx1
     PLUGIN_CODE TDk1
     FORMATS VST3 Standalone AU
+    # its name until December 2026 was TheDarkOne. The files and codes keep it, so sessions find the plugin.
+    PLUGIN_NAME "The Dual"
     PRODUCT_NAME "TheDarkOne"
     BUNDLE_ID com.ufxaudio.thedarkone
     MICROPHONE_PERMISSION_ENABLED TRUE
-    MICROPHONE_PERMISSION_TEXT "TheDarkOne needs your audio input to process it."
+    MICROPHONE_PERMISSION_TEXT "The Dual needs your audio input to process it."
     IS_SYNTH FALSE
     NEEDS_MIDI_INPUT FALSE
     NEEDS_MIDI_OUTPUT FALSE

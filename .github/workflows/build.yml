@@ -55,7 +55,7 @@ jobs:
 
       - name: Linux package
         if: runner.os == 'Linux'
-        run: bash installer/linux/make-tar.sh build/TheDarkOne_artefacts/Release TheDarkOne
+        run: bash installer/linux/make-tar.sh build/TheDarkOne_artefacts/Release TheDual
 
       - name: Windows installer
         if: runner.os == 'Windows'
@@ -70,12 +70,33 @@ jobs:
           $version = (Select-String -Path CMakeLists.txt -Pattern '^project\(TheDarkOne VERSION ([0-9.]+)').Matches[0].Groups[1].Value
           & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "/DMyVersion=$version" installer\TheDarkOne.iss
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          Copy-Item installer/Output/TheDarkOne-Setup.exe dist/
+          Copy-Item installer/Output/TheDual-Setup.exe dist/
+
+      # an old TheDarkOne is on this machine first; the installer must replace it and its shortcuts
+      - name: Windows installer test
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $vst3 = "$env:CommonProgramFiles\VST3"; $menu = "$env:ProgramData\Microsoft\Windows\Start Menu\Programs"
+          New-Item -ItemType Directory -Force "$vst3\uFx Audio\TheDarkOne.vst3", "$menu\uFx Audio" | Out-Null
+          Set-Content "$vst3\uFx Audio\TheDarkOne.vst3\old.txt" old; Set-Content "$menu\uFx Audio\TheDarkOne.lnk" old
+          $p = Start-Process dist\TheDual-Setup.exe -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART' -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "The installer ended with $($p.ExitCode)" }
+          $app = "$env:ProgramFiles\Umberfield Audio\TheDarkOne\TheDarkOne.exe"
+          foreach ($f in $app, "$vst3\Umberfield Audio\TheDarkOne.vst3\Contents\x86_64-win\TheDarkOne.vst3", "$menu\Umberfield Audio\The Dual.lnk") { if (-not (Test-Path $f)) { throw "Missing: $f" } }
+          foreach ($f in "$vst3\uFx Audio\TheDarkOne.vst3", "$menu\uFx Audio\TheDarkOne.lnk") { if (Test-Path $f) { throw "Still there: $f" } }
+          $run = Start-Process $app -PassThru; Start-Sleep 8
+          if ($run.HasExited) { throw "The app closed by itself with $($run.ExitCode)" }
+          Stop-Process $run
+          Invoke-WebRequest https://github.com/Tracktion/pluginval/releases/latest/download/pluginval_Windows.zip -OutFile pv.zip; Expand-Archive pv.zip pv
+          $v = Start-Process pv\pluginval.exe -ArgumentList '--strictness-level', '5', '--validate-in-process', '--validate', "`"$vst3\Umberfield Audio\TheDarkOne.vst3`"" -Wait -PassThru -NoNewWindow
+          if ($v.ExitCode -ne 0) { throw "pluginval ended with $($v.ExitCode)" }
+          Write-Host "Installed, opened and validated"
 
       - uses: actions/upload-artifact@v6
         with:
-          name: TheDarkOne-${{ matrix.name }}
+          name: TheDual-${{ matrix.name }}
           path: |
-            dist/TheDarkOne-Setup.exe
+            dist/TheDual-Setup.exe
             dist/VST3
-            dist/TheDarkOne-Linux.tar.gz
+            dist/TheDual-Linux.tar.gz

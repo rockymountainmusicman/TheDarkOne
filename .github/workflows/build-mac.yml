@@ -36,9 +36,9 @@ jobs:
       - name: Mac installer
         run: |
           version=$(sed -nE 's/^project\(TheDarkOne VERSION ([0-9.]+).*/\1/p' CMakeLists.txt)
-          bash installer/mac/make-pkg.sh build/TheDarkOne_artefacts/Release TheDarkOne "TheDarkOne" "$version"
+          bash installer/mac/make-pkg.sh build/TheDarkOne_artefacts/Release TheDarkOne "The Dual" "$version"
 
       - uses: actions/upload-artifact@v6
         with:
-          name: TheDarkOne-Mac
+          name: TheDual-Mac
           path: dist/TheDarkOne-Mac.pkg

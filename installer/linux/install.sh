@@ -33,8 +33,10 @@ for d in Apps/*/; do
     [ "$mode" = --uninstall ] && { rm -f "$desk/$f"; echo "Removed $n"; continue; }
     mkdir -p "$apps" "$menu"; cp -R "$d" "$apps/$n"; chmod +x "$apps/$n/$n"
     icon=""; [ -f "$apps/$n/icon.png" ] && icon="Icon=$apps/$n/icon.png"
+    # a renamed program keeps its file name, and the menu shows the new one
+    title="$(awk -F'|' -v n="$n" '$3 == n { print $2; exit }' "Umberfield Uninstaller/products.txt" 2>/dev/null || true)"
     printf '[Desktop Entry]\nType=Application\nName=%s\nComment=Umberfield Audio\nExec="%s"\n%s\nTerminal=false\nCategories=AudioVideo;Audio;\n' \
-        "$n" "$apps/$n/$n" "$icon" | sed '/^$/d' > "${menu:?}/$f"
+        "${title:-$n}" "$apps/$n/$n" "$icon" | sed '/^$/d' > "${menu:?}/$f"
     chmod +x "${menu:?}/$f"
     echo "Installed $apps/$n (also in the applications menu)"
     want=n

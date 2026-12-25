@@ -1,4 +1,6 @@
-# TheDarkOne
+# The Dual
+
+This plugin was called TheDarkOne until December 2026. Its files keep that name, so songs made with it still open.
 
 A two-stage mastering compressor as a VST3 and standalone app: an optical stage, then a discrete VCA stage, into switchable
 Nickel, Iron and Steel output transformer models. Stereo-linked or dual mono, with a sidechain high-pass and two gain-reduction
@@ -33,7 +35,7 @@ from pumping the mix. **Mix** for parallel compression, **Output** level, **Bypa
 The bar at the top of the window lists the factory presets and **Your presets**. **<** and **>** step through them. **Save** asks for
 a name and stores all the current settings in `Documents / Umberfield Presets / TheDarkOne` (a small `.ufxpreset` file, safe to copy to another
 computer); **Delete** moves one of your presets to the trash, and **Open the presets folder** shows them. The same presets appear in
-the TheDarkOne built into The Workshop.
+The Dual built into The Workshop.
 
 ## Build
 Push to GitHub; the Actions workflow builds the VST3 and standalone app (Windows, macOS, Linux) with JUCE 8, runs the DSP test
@@ -48,12 +50,12 @@ installer. Manufacturer: Umberfield Audio (`uFx1`), plugin code `TDk1`.
 
 Every push builds all three on GitHub. Open the run under **Actions** and download from its artifacts:
 
-- **TheDarkOne-Windows** (from *Build*): run `TheDarkOne-Setup.exe`. The VST3 goes to `C:\Program Files\Common Files\VST3\Umberfield Audio`, the app to
+- **TheDual-Windows** (from *Build*): run `TheDual-Setup.exe`. The VST3 goes to `C:\Program Files\Common Files\VST3\Umberfield Audio`, the app to
   `C:\Program Files\Umberfield Audio`, with a Desktop shortcut if you want one.
   A copy from before the Umberfield Audio folder is removed. The bare VST3 is in the download too.
-- **TheDarkOne-Mac** (from *Build Mac*): open `TheDarkOne-Mac.pkg`, for Intel and Apple Silicon, macOS 11 or later. It installs the VST3, the Audio
+- **TheDual-Mac** (from *Build Mac*): open `TheDarkOne-Mac.pkg`, for Intel and Apple Silicon, macOS 11 or later. It installs the VST3, the Audio
   Unit (Logic, GarageBand), and the app in *Applications / Umberfield Audio* with a Desktop shortcut if you want one. It is not signed with an Apple developer account, so the first time macOS
   blocks it: open *System Settings > Privacy & Security* and click *Open Anyway*.
-- **TheDarkOne-Linux** (from *Build*): unpack `TheDarkOne-Linux.tar.gz` and run `./install.sh`. The VST3 goes to `~/.vst3/Umberfield Audio`, the app to
+- **TheDual-Linux** (from *Build*): unpack `TheDual-Linux.tar.gz` and run `./install.sh`. The VST3 goes to `~/.vst3/Umberfield Audio`, the app to
   the applications menu, with a Desktop shortcut if you want one.
   `./install.sh --uninstall` removes it. Built on Ubuntu 24.04 (needs glibc 2.39 or later).
