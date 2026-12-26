@@ -42,6 +42,8 @@ private:
     void setupKnob (Knob&, const char* id, const juce::String& title);
     void setupToggle (juce::ToggleButton&, const char* id);
     void setupCombo (juce::ComboBox&, const char* id);
+    void setupTransformer();
+    void showTransformer();
 
     PedalLookAndFeel look { juce::Colour (0xffc9a24a) };   // must stay the first member
 

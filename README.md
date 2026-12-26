@@ -3,7 +3,7 @@
 This plugin was called TheDarkOne until December 2026. Its files keep that name, so songs made with it still open.
 
 A two-stage mastering compressor as a VST3 and standalone app: an optical stage, then a discrete VCA stage, into switchable
-Nickel, Iron and Steel output transformer models. Stereo-linked or dual mono, with a sidechain high-pass and two gain-reduction
+Nickel, Iron, Steel and Gold output transformer models. Stereo-linked or dual mono, with a sidechain high-pass and two gain-reduction
 meters. Runs at 2x oversampling. It is also built into The Workshop.
 
 An independent design, built from how this kind of dual optical / discrete compressor with interchangeable transformers behaves.
@@ -23,13 +23,16 @@ and make-up **Gain**. Each stage has its own **IN** switch, so there are three c
 * **Nickel**: the cleanest, natural lows and a touch of air (+0.8 dB shelf at 12 kHz).
 * **Iron**: a Class-A output stage: even harmonics and a lift around 110 Hz (+1 dB).
 * **Steel**: the most colour: low-frequency core saturation (odd harmonics, strongest in the lows) and a lift around 40 Hz (+1.3 dB).
+* **Gold**: airy (+1.5 dB shelf from 6.5 kHz), a little warmth when pushed, and lows around 100 Hz that swell as the two stages
+  compress (up to 1.6 dB) and go flat again when they let go. It is a switch of its own for the host ("Transformer Gold"), so the
+  automation of songs made before it still lands on the right transformer.
 
 0 dBFS is taken as +18 dBu. The colour grows with level: push **Input** (and pull **Output** back) for more. At -3 dBFS on 100 Hz the
 third harmonic is about -50 dB on Nickel, -37 dB on Iron (plus -33 dB second) and -26 dB on Steel.
 
 ## Also
 **Mode**: Stereo (one gain reduction for both sides, from the louder) or Dual mono. **Sidechain HPF** (off, 90, 150 Hz) keeps the bass
-from pumping the mix. **Mix** for parallel compression, **Output** level, **Bypass**. 11 presets.
+from pumping the mix. **Mix** for parallel compression, **Output** level, **Bypass**. 12 presets.
 
 ## Presets
 The bar at the top of the window lists the factory presets and **Your presets**. **<** and **>** step through them. **Save** asks for

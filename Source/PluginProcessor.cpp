@@ -32,6 +32,7 @@ juce::AudioProcessorValueTreeState::ParameterLayout TheDarkOneProcessor::createL
     l.add (std::make_unique<APC> (juce::ParameterID { "mode", 1 }, "Mode", juce::StringArray { "Stereo", "Dual mono" }, 0));
     l.add (std::make_unique<APC> (juce::ParameterID { "schpf", 1 }, "Sidechain HPF", juce::StringArray { "Off", "90 Hz", "150 Hz" }, 0));
     l.add (std::make_unique<APC> (juce::ParameterID { "xfmr", 1 }, "Transformer", juce::StringArray { "Nickel", "Iron", "Steel" }, 0));
+    l.add (std::make_unique<APB> (juce::ParameterID { "gold", 2 }, juce::String ("Transformer ") + goldName, false));
     l.add (db ("input", "Input", -12.f, 12.f, 0.f));
     l.add (db ("output", "Output", -12.f, 12.f, 0.f));
     l.add (std::make_unique<juce::AudioParameterFloat> (juce::ParameterID { "mix", 1 }, "Mix", juce::NormalisableRange<float> (0.f, 100.f, 1.f), 100.f,
@@ -69,7 +70,7 @@ dark::Settings TheDarkOneProcessor::readSettings() const
     s.discreteGainDb = raw (apvts, "discGain");
     s.dualMono = (int) raw (apvts, "mode") == 1;
     s.sidechainHpf = (int) raw (apvts, "schpf");
-    s.transformer = (int) raw (apvts, "xfmr");
+    s.transformer = raw (apvts, "gold") > 0.5f ? (int) dark::gold : (int) raw (apvts, "xfmr");
     s.inputDb = raw (apvts, "input");
     s.outputDb = raw (apvts, "output");
     s.mix = raw (apvts, "mix") * 0.01;
@@ -148,6 +149,7 @@ namespace
             { "Transparent Peaks",     { { "optoOn", 0 }, { "discThr", -6 }, { "ratio", 4 }, { "attack", 0 }, { "recover", 1 }, { "xfmr", 0 } } },
             { "Dark Pump",             { { "optoThr", -30 }, { "optoGain", 6.0f }, { "discThr", -24 }, { "ratio", 5 }, { "attack", 5 }, { "recover", 2 }, { "discGain", 6.0f }, { "xfmr", 2 }, { "mix", 60 } } },
             { "Transformer Only: Steel", { { "optoOn", 0 }, { "discOn", 0 }, { "xfmr", 2 }, { "input", 4.0f }, { "output", -4.0f } } },
+            { "Swelling Lows",         { { "optoThr", -19 }, { "optoGain", 2.0f }, { "discThr", -20 }, { "ratio", 1 }, { "discGain", 1.5f }, { "gold", 1 } } },
         };
         return t;
     }
@@ -175,6 +177,7 @@ void TheDarkOneProcessor::getStateInformation (juce::MemoryBlock& dest)
 
 void TheDarkOneProcessor::setStateInformation (const void* data, int size)
 {
+    if (auto* g = apvts.getParameter ("gold")) g->setValueNotifyingHost (0.0f);   // songs from before Gold open without it
     bookends.off();   // songs from before Bookends open without it
     if (auto xml = getXmlFromBinary (data, size))
         if (xml->hasTagName (apvts.state.getType())) apvts.replaceState (juce::ValueTree::fromXml (*xml));

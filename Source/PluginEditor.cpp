@@ -73,9 +73,10 @@ TheDarkOneEditor::TheDarkOneEditor (TheDarkOneProcessor& p)
 
     setupCombo (modeBox, "mode");
     setupCombo (hpfBox, "schpf");
-    setupCombo (xfmrBox, "xfmr");
+    setupTransformer();
     xfmrBox.setTooltip ("Nickel: cleanest, a touch of air. Iron: Class-A colour, even harmonics, lift around 110 Hz. "
-                        "Steel: the most colour, saturating lows, lift around 40 Hz. Push INPUT for more.");
+                        "Steel: the most colour, saturating lows, lift around 40 Hz. "
+                        + juce::String (TheDarkOneProcessor::goldName) + ": airy, with lows that swell as it compresses. Push INPUT for more.");
     hpfBox.setTooltip ("Sidechain high-pass for both stages: keeps the bass from pumping the mix");
     for (auto* l : { &modeL, &hpfL, &xfmrL })
     {
@@ -143,6 +144,7 @@ void TheDarkOneEditor::setupCombo (juce::ComboBox& b, const char* id)
 
 void TheDarkOneEditor::timerCallback()
 {
+    showTransformer();
     optoVu.setReduction (processor.optoGr.exchange (0.0f));
     discVu.setReduction (processor.discreteGr.exchange (0.0f));
     const float d = juce::Decibels::gainToDecibels (processor.outPeak.exchange (0.0f), -60.0f);
@@ -167,7 +169,7 @@ void TheDarkOneEditor::paint (juce::Graphics& g)
     g.drawText ("The Dual", 30, 18, 260, 40, juce::Justification::centredLeft);
     g.setColour (juce::Colours::grey);
     g.setFont (juce::FontOptions (12.0f));
-    g.drawFittedText ("Optical + discrete mastering compressor, Nickel / Iron / Steel", 250, 18, baseW - 515 - 250, 40, juce::Justification::centredLeft, 2, 1.0f);
+    g.drawFittedText ("Optical + discrete mastering compressor, Nickel / Iron / Steel / " + juce::String (TheDarkOneProcessor::goldName), 250, 18, baseW - 515 - 250, 40, juce::Justification::centredLeft, 2, 1.0f);
 
     auto section = [&] (juce::Rectangle<int> r, const juce::String& t)
     {
@@ -190,6 +192,37 @@ void TheDarkOneEditor::paint (juce::Graphics& g)
     const float w = bar.getWidth() * juce::jlimit (0.0f, 1.0f, (outLevel + 60.0f) / 60.0f);
     g.setColour (outLevel > -1.0f ? juce::Colour (0xffd8452f) : outLevel > -6.0f ? gold : juce::Colour (0xff6a8f5a));
     g.fillRoundedRectangle (bar.withWidth (w), 3.0f);
+}
+
+// one list for two parameters: "xfmr" (Nickel, Iron, Steel) and the "gold" switch
+void TheDarkOneEditor::setupTransformer()
+{
+    auto* xfmr = dynamic_cast<juce::AudioParameterChoice*> (processor.apvts.getParameter ("xfmr"));
+    xfmrBox.addItemList (xfmr->choices, 1);
+    xfmrBox.addItem (TheDarkOneProcessor::goldName, 4);
+    content.addAndMakeVisible (xfmrBox);
+    xfmrBox.onChange = [this]
+    {
+        auto set = [this] (const char* id, float v)
+        {
+            auto* p = processor.apvts.getParameter (id);
+            const float n = p->convertTo0to1 (v);
+            if (juce::approximatelyEqual (p->getValue(), n)) return;
+            p->beginChangeGesture(); p->setValueNotifyingHost (n); p->endChangeGesture();
+        };
+        const int pick = xfmrBox.getSelectedId();
+        if (pick < 1) return;
+        if (pick < 4) set ("xfmr", (float) (pick - 1));
+        set ("gold", pick == 4 ? 1.0f : 0.0f);
+    };
+    showTransformer();
+}
+
+void TheDarkOneEditor::showTransformer()
+{
+    const bool isGold = processor.apvts.getRawParameterValue ("gold")->load() > 0.5f;
+    const int id = isGold ? 4 : (int) processor.apvts.getRawParameterValue ("xfmr")->load() + 1;
+    if (xfmrBox.getSelectedId() != id) xfmrBox.setSelectedId (id, juce::dontSendNotification);
 }
 
 void TheDarkOneEditor::resized()

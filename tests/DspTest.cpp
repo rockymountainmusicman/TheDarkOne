@@ -136,6 +136,35 @@ int main()
         CHECK (q3 < s3 - 30, "saturation should grow with level (%.1f at -30 dBFS vs %.1f)", q3, s3);
     }
 
+    // ---- gold: flat lows at rest, swelling around 100 Hz as it compresses; more air than nickel
+    {
+        auto lowsAgainstMids = [&] (int transformer, double dbfs)
+        {
+            double lv[2];
+            for (int k = 0; k < 2; ++k)
+            {
+                Settings s; s.transformer = transformer; s.optoThresholdDb = -19.0; s.discreteThresholdDb = -20.0;
+                auto c = make (s);
+                const double hz = k == 0 ? 100.0 : 1000.0;
+                const int n = (int) (fs * 2.0);
+                std::vector<double> l ((size_t) n), r ((size_t) n);
+                for (int i = 0; i < n; ++i) l[(size_t) i] = r[(size_t) i] = std::pow (10.0, dbfs / 20.0) * std::sin (2 * kPi * hz * i / fs);
+                c->process (l.data(), r.data(), n);
+                double e = 0; for (int i = n / 2; i < n; ++i) e += l[(size_t) i] * l[(size_t) i];
+                lv[k] = 10.0 * std::log10 (e / (n / 2));
+            }
+            return lv[0] - lv[1];
+        };
+        const double rest = lowsAgainstMids (gold, -45.0), work = lowsAgainstMids (gold, -8.0), nick = lowsAgainstMids (nickel, -8.0);
+        std::printf ("gold: 100 Hz against 1 kHz %.2f dB at rest, %.2f dB compressing (nickel %.2f)\n", rest, work, nick);
+        CHECK (std::abs (rest) < 0.15, "gold should be flat at rest (%.2f)", rest);
+        CHECK (work - nick > 1.0 && work - nick < 1.8, "gold's lows should swell (%.2f)", work - nick);
+        Settings s; s.transformer = gold; auto c = make (s);
+        CHECK (c->transformerEqDb (16000.0) > 1.0 && std::abs (c->transformerEqDb (100.0)) < 0.1, "gold's air");
+        double g2, g3; harmonics (gold, -3.0, g2, g3);
+        CHECK (g2 < -40 && g3 < -30, "gold's warmth should stay gentle (%.1f %.1f)", g2, g3);
+    }
+
     // ---- stereo link: a loud left side also turns the right side down; dual mono keeps them apart
     for (int dual = 0; dual < 2; ++dual)
     {

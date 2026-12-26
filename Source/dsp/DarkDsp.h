@@ -1,7 +1,7 @@
 #pragma once
 
 // TheDarkOne: a two-stage mastering compressor (an optical stage, then a discrete VCA stage) into switchable output transformer
-// models (Nickel, Iron, Steel). An independent design, built from how this kind of unit is described and measured. JUCE-free.
+// models (Nickel, Iron, Steel, Gold). An independent design, built from how this kind of unit is described and measured. JUCE-free.
 //
 //   Optical   fixed 2:1 ratio with a wide soft knee, about 10 ms attack and a two-stage release: the first half of the gain
 //             reduction comes back in about 60 ms, the rest slowly; the longer and harder it has been working, the slower
@@ -11,7 +11,8 @@
 //   Sidechain high-pass (off, 90 Hz, 150 Hz) for both stages, so the low end does not pump the mix.
 //   Transformers  Nickel: cleanest, natural lows, a touch of air. Iron: a Class-A stage with even harmonics and a lift around
 //             110 Hz. Steel: the most colour, low-frequency core saturation and a lift around 40 Hz. Transformer saturation grows
-//             as the level rises and is strongest in the lows, as in real iron.
+//             as the level rises and is strongest in the lows, as in real iron. Gold: airy, a little warmth when pushed, and
+//             lows around 100 Hz that swell with the gain reduction (up to 1.6 dB) and go flat again when it lets go.
 // Stereo (one gain reduction for both sides, from the louder) or dual mono (each side its own). Runs at the host rate:
 // the transformer curves are alias-suppressed with ADAA (Adaa.h) instead of oversampling. 0 dBFS = +18 dBu: the transformers start to colour above about -12 dBFS.
 #include <array>
@@ -28,7 +29,7 @@ namespace dark
     constexpr double kAttackMs[6] = { 0.1, 0.5, 1.0, 5.0, 10.0, 30.0 };
     constexpr double kRecoverS[6] = { 0.1, 0.25, 0.5, 0.8, 1.2, -1.0 };     // -1 = Dual
     constexpr double kScHpf[3]    = { 0.0, 90.0, 150.0 };
-    enum Transformer { nickel = 0, iron = 1, steel = 2 };
+    enum Transformer { nickel = 0, iron = 1, steel = 2, gold = 3 };
 
     struct Settings
     {
@@ -64,6 +65,11 @@ namespace dark
             if (f <= 0) { on = false; return; }
             const double w = 2 * kPi * f / fs, c = std::cos (w), a = std::sin (w) / (2 * q);
             set ((1 + c) / 2, -(1 + c), (1 + c) / 2, 1 + a, -2 * c, 1 - a);
+        }
+        void bandpass (double fs, double f, double q)            // 0 dB at f
+        {
+            const double w = 2 * kPi * f / fs, a = std::sin (w) / (2 * q);
+            set (a, 0.0, -a, 1 + a, -2 * std::cos (w), 1 - a);
         }
         void peak (double fs, double f, double q, double db)
         {
@@ -132,6 +138,7 @@ namespace dark
             for (int i = 0; i < n; ++i)
             {
                 double x[2] = { l[i] * in, r[i] * in };
+                for (auto& c : ch) c.gr = 0.0;
                 const double dry[2] = { x[0], x[1] };
 
                 // --- optical stage
@@ -151,6 +158,7 @@ namespace dark
                         auto& st = ch[(size_t) c];
                         const double gr = optoStep (st.optoFast, st.optoSlow, st.optoMemory, target[c], aOptoAtt, aOptoFast);
                         x[c] *= fromDb (-gr) * optoMake;
+                        st.gr += gr;
                         oMax = std::max (oMax, (float) gr);
                     }
                 }
@@ -178,6 +186,7 @@ namespace dark
                             gr = st.disc;
                         }
                         x[c] *= fromDb (-gr) * discMake;
+                        st.gr += gr;
                         dMax = std::max (dMax, (float) gr);
                     }
                 }
@@ -219,10 +228,11 @@ namespace dark
     private:
         struct Channel
         {
-            Biquad scHp, scHp2, eq1, eq2, dcBlock;
+            Biquad scHp, scHp2, eq1, eq2, dcBlock, swell;
             double rms = 0, peak = 0, disc = 0;
             double optoFast = 0, optoSlow = 0, optoMemory = 0;
             double discFast = 0, discSlow = 0, discMemory = 0;
+            double gr = 0;                                    // this sample's gain reduction, both stages (dB)
             double low = 0;                                   // low band for the core saturation
             ufx::adaa::Shaper<ufx::adaa::TanhResidual> core;
             ufx::adaa::Shaper<ufx::adaa::Square> evenBend;
@@ -255,9 +265,11 @@ namespace dark
                 {
                     case iron:  c.eq1.peak (fs, 110.0, 0.9, 1.0);  c.eq2.highShelf (fs, 14000.0, -0.3); break;
                     case steel: c.eq1.peak (fs, 40.0, 0.8, 1.3);   c.eq2.highShelf (fs, 9000.0, 0.4);   break;
+                    case gold:  c.eq1.on = false;                   c.eq2.highShelf (fs, 6500.0, 1.5);  break;
                     default:    c.eq1.on = false;                   c.eq2.highShelf (fs, 12000.0, 0.8);  break;
                 }
                 c.dcBlock.highpass (fs, 5.0);
+                c.swell.bandpass (fs, 100.0, 0.6);
             }
         }
 
@@ -265,9 +277,10 @@ namespace dark
         // the transformer's EQ, and a soft limit at the output stage's headroom
         double transformer (Channel& c, double x)
         {
-            static const double drive[3] = { 0.35, 0.8, 1.6 };       // low-band core saturation
-            static const double even[3]  = { 0.0, 0.07, 0.035 };     // Class-A asymmetry
-            const int t = std::clamp (s.transformer, 0, 2);
+            static const double drive[4] = { 0.35, 0.8, 1.6, 0.8 };       // low-band core saturation
+            static const double even[4]  = { 0.0, 0.07, 0.035, 0.010 };   // Class-A asymmetry
+            const int t = std::clamp (s.transformer, 0, 3);
+            if (t == gold) x += (fromDb (std::min (1.6, 0.35 * c.gr)) - 1.0) * c.swell.process (x);
             const double aLow = 1.0 - std::exp (-2 * kPi * 160.0 / fs);
             c.low += (x - c.low) * aLow;
             const double d = drive[t];
