@@ -3,6 +3,7 @@
 #include <juce_audio_processors/juce_audio_processors.h>
 #include <juce_dsp/juce_dsp.h>
 #include "dsp/DarkDsp.h"
+#include "bookends/Bookends.h"
 
 // The Dual (was TheDarkOne): two-stage mastering compressor (optical, then discrete VCA) with Nickel / Iron / Steel output transformers.
 class TheDarkOneProcessor : public juce::AudioProcessor
@@ -34,6 +35,7 @@ public:
     void setStateInformation (const void*, int) override;
 
     juce::AudioProcessorValueTreeState apvts;
+    umberfield::Bookends bookends { *this, apvts };   // the pedal's booster and Fetzer Valve, around the whole plugin
     static juce::AudioProcessorValueTreeState::ParameterLayout createLayout();
 
     int getNumPresets() const;
