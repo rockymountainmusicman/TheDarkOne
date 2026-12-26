@@ -14,14 +14,21 @@ FetchContent_Declare(
     GIT_SHALLOW ON)
 FetchContent_MakeAvailable(JUCE)
 
+# File names: Windows and the Mac keep the old one, so updates replace the old plugin and sessions find it by its file.
+# Linux had no earlier users, so its files have the new name. The codes and the bundle ID are the same on every system.
+set(FILE_NAME "TheDarkOne")
+if(UNIX AND NOT APPLE)
+    set(FILE_NAME "The Dual")
+endif()
+
 juce_add_plugin(TheDarkOne
     COMPANY_NAME "Umberfield Audio"
     PLUGIN_MANUFACTURER_CODE uFx1
     PLUGIN_CODE TDk1
     FORMATS VST3 Standalone AU
-    # its name until December 2026 was TheDarkOne. The files and codes keep it, so sessions find the plugin.
+    # its name until December 2026 was TheDarkOne. The codes keep it, so sessions find the plugin.
     PLUGIN_NAME "The Dual"
-    PRODUCT_NAME "TheDarkOne"
+    PRODUCT_NAME "${FILE_NAME}"
     BUNDLE_ID com.ufxaudio.thedarkone
     MICROPHONE_PERMISSION_ENABLED TRUE
     MICROPHONE_PERMISSION_TEXT "The Dual needs your audio input to process it."
