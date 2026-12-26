@@ -33,7 +33,7 @@ from pumping the mix. **Mix** for parallel compression, **Output** level, **Bypa
 
 ## Presets
 The bar at the top of the window lists the factory presets and **Your presets**. **<** and **>** step through them. **Save** asks for
-a name and stores all the current settings in `Documents / Umberfield Presets / TheDarkOne` (a small `.ufxpreset` file, safe to copy to another
+a name and stores all the current settings in `Documents / Umberfield Presets / The Dual` (a small `.ufxpreset` file, safe to copy to another
 computer); **Delete** moves one of your presets to the trash, and **Open the presets folder** shows them. The same presets appear in
 The Dual built into The Workshop.
 
